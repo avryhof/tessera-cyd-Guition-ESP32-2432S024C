@@ -5,14 +5,14 @@ id: cyd-2432s024c
 name: Guition
 model: ESP32-2432S024C
 maker: avryhof
-version: "0.1"
+version: "0.2"
 file: board.yaml
 
 # Only what someone saw on a real board. Leave a list empty with [].
 works:
   - "Display (ILI9341 240x320, BGR, 40MHz): R/G/B match, readable, fills edges, no flicker"
   - "Backlight (GPIO27 PWM): dimming works"
-  - "Touchscreen (CST820 at 0x15, 50ms I2C polling): four-corner taps and swiping work in Tessera landscape"
+  - "Touchscreen (CST820 at 0x15, 50ms I2C polling, raw range pinned to 240x320): taps land on the widget centre and swiping works in Tessera landscape"
   - "Standby and waking, including BOOT button (GPIO0) standby key"
   - "Wi-Fi after restart"
   - "Home Assistant connection"

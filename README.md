@@ -19,7 +19,8 @@ ESP32-D0WD-V3 rev 3.1 (4 MB flash, no PSRAM), ILI9341 240x320 SPI display, CST82
 - Chip: ESP32 rev3.1, 4 MB flash, 0 KB PSRAM
 - I2C scan: 0x15 (CST820)
 - Display: ILI9341 240x320, BGR, invert_colors: false, 40 MHz — R/G/B match, readable, fills edges, no flicker
-- Touch: CST820 did not fire with interrupt_pin: GPIO21; 50 ms I2C polling aligned all 4 corners without transforms
+- Touch: CST820 did not fire with interrupt_pin: GPIO21; 50 ms I2C polling, no mirror/swap transforms
+- Touch calibration: raw range pinned to 240x320 (portrait native). LVGL's hardware rotation 90 makes ESPHome's `cst816` pick 320x240 raw limits otherwise, which stretched X and made taps land below the finger. Verified on glass with `work/touch_offset.yaml`: all five landscape test points land where tapped.
 
 ## Tessera Links
 
