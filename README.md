@@ -1,5 +1,7 @@
 # Guition ESP32-2432S024C (2.4-inch capacitive touch "CYD"):
 
+[https://www.guition.com/esp32-display-module/esp32-development-board-screen](https://www.guition.com/esp32-display-module/esp32-development-board-screen)
+
 ESP32-D0WD-V3 rev 3.1 (4 MB flash, no PSRAM), ILI9341 240x320 SPI display, CST820 capacitive touch over I2C.
 #
 
