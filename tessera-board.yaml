@@ -1,0 +1,30 @@
+# What your board is and how far it is (AGENTS.md, step 7). Tessera shows this before someone builds a screen on it.
+tessera_board: 1
+
+id: cyd-2432s024c
+name: Guition
+model: ESP32-2432S024C
+maker: avryhof
+version: "0.1"
+file: board.yaml
+
+# Only what someone saw on a real board. Leave a list empty with [].
+works:
+  - "Display (ILI9341 240x320, BGR, 40MHz): R/G/B match, readable, fills edges, no flicker"
+  - "Backlight (GPIO27 PWM): dimming works"
+  - "Touchscreen (CST820 at 0x15, 50ms I2C polling): four-corner taps and swiping work in Tessera landscape"
+  - "Standby and waking, including BOOT button (GPIO0) standby key"
+  - "Wi-Fi after restart"
+  - "Home Assistant connection"
+  - "RGB LED (LED entity, GPIO4/GPIO16/GPIO17): controls the light on the front of the board"
+  - "Tessera (screens-v0.4.135): 93.7% of 4 MB wide OTA slot, 139 KB lowest internal RAM free, 5m21s run with no restarts"
+does_not_work:
+  - "Touch interrupt pin (GPIO21): no touch events fired; polling at 50ms works instead"
+  - "Touch responsiveness at 50ms polling: capacitive screen is not very responsive"
+not_tested:
+  - "Faster CST820 polling interval (e.g., 16ms or 20ms) for better responsiveness"
+  - "Rear RGB LED: no separate entity assigned in Home Assistant"
+  - "Portrait orientation in Tessera"
+  - "MicroSD/TF slot"
+  - "Speaker header (P4)"
+  - "Battery header (P5) and power switch (SW1)"

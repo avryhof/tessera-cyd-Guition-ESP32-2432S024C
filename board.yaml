@@ -1,0 +1,131 @@
+# Guition ESP32-2432S024C (2.4-inch capacitive touch "CYD"):
+# ESP32-D0WD-V3 rev 3.1 (4 MB flash, no PSRAM), ILI9341 240x320 SPI display, CST820 capacitive touch over I2C.
+#
+# Pinout from board silkscreen/spec (Guition ESP32-2432S024C):
+# - Display SPI (HSPI): CLK GPIO14, MOSI GPIO13, MISO GPIO12, CS GPIO15, DC GPIO2 (no RESET pin)
+# - Backlight LEDC PWM: GPIO27 (1000 Hz)
+# - Touch I2C: SDA GPIO33, SCL GPIO32 (400 kHz); CST820 at 0x15, reset GPIO25 (50 ms polling; INT GPIO21 omitted)
+# - RGB LED (common anode, active-low): R GPIO4, G GPIO16, B GPIO17
+# - Standby key: BOOT button (GPIO0)
+#
+# Verified on glass with work/panel.yaml (ESPHome 2026.11.1):
+# - Chip: ESP32 rev3.1, 4 MB flash, 0 KB PSRAM
+# - I2C scan: 0x15 (CST820)
+# - Display: ILI9341 240x320, BGR, invert_colors: false, 40 MHz — R/G/B match, readable, fills edges, no flicker
+# - Touch: CST820 did not fire with interrupt_pin: GPIO21; 50 ms I2C polling aligned all 4 corners without transforms
+esphome:
+  # 4 MB boards need ESPHome 2026.9.0+ to stay under the 97% OTA slot budget (same as packages/boards/cyd-2432s028.yaml).
+  min_version: 2026.9.0
+
+packages:
+  build: !include ../hardware/esp-idf.yaml
+  flash: !include ../hardware/flash-4mb.yaml
+  look: !include ../looks/compact.yaml
+  touch: !include ../features/capacitive-touch.yaml
+  backlight: !include ../features/backlight.yaml
+  self_test: !include ../features/self-test.yaml
+  led: !include ../features/rgb-led.yaml
+  standby_key: !include ../features/standby-key.yaml
+
+substitutions:
+  BOARD_ID: "cyd-2432s024c"
+  DEVICE_NAME: "cyd-2432s024c"
+  DEVICE_FRIENDLY_NAME: "My CYD 2432S024C"
+  STANDBY_KEY_PIN: GPIO0
+  # Save ~40 KB on 4 MB flash (matches packages/boards/cyd-2432s028.yaml).
+  BEDSIDE_OWN_DIGITS: "0"
+
+  # Panel native pixels and 2.4-inch density (400 diagonal px / 2.4 in = 166.7 dpi).
+  PANEL_W: "240"
+  PANEL_H: "320"
+  DISPLAY_DPI: "167"
+  ROTATION_LANDSCAPE: "90"
+  # CST820 uses ESPHome's cst816 driver; report the real chip name in Tessera.
+  TOUCH_CONTROLLER: "CST820"
+  # Verified with panel.yaml: all four corners matched the native picture with no mirror/swap.
+  TOUCH_MIRROR_X: "false"
+
+  # Proposed by tools/propose_grid.py for 2.4-inch 320x240 (167 dpi).
+  GRID_COLS: "2"
+  GRID_ROWS: "2"
+  GRID_COLS_PORTRAIT: "1"
+  GRID_ROWS_PORTRAIT: "4"
+  LVGL_BUFFER_SIZE: "12%"
+
+  DISPLAY_MODEL: "ILI9341"
+  DISPLAY_DATA_RATE: "40MHz"
+  DISPLAY_INVERT_COLORS: "false"
+  BACKLIGHT_FREQUENCY: "1000Hz"
+
+esp32:
+  board: esp32dev
+  variant: esp32
+  flash_size: 4MB
+  framework:
+    advanced:
+      sram1_as_iram: true
+
+# Display SPI bus (HSPI). Verified on panel.yaml.
+spi:
+  - id: lcd
+    clk_pin: GPIO14
+    mosi_pin: GPIO13
+    miso_pin: GPIO12
+
+# Touch I2C bus. Probe found CST820 at 0x15 on GPIO33/GPIO32.
+i2c:
+  - id: touch_bus
+    sda: GPIO33
+    scl: GPIO32
+    frequency: 400kHz
+
+output:
+  # Backlight on GPIO27 (2.8" CYD uses GPIO21).
+  - platform: ledc
+    pin: GPIO27
+    id: gpio_backlight_pwm
+    frequency: ${BACKLIGHT_FREQUENCY}
+
+  # Common-anode RGB LED (same pins as ESP32-2432S028).
+  - platform: ledc
+    id: output_red
+    pin: GPIO4
+    inverted: true
+  - platform: ledc
+    id: output_green
+    pin: GPIO16
+    inverted: true
+  - platform: ledc
+    id: output_blue
+    pin: GPIO17
+    inverted: true
+
+# CST820 capacitive touch via ESPHome's cst816 driver.
+# interrupt_pin: GPIO21 did not trigger touch events on this board; poll at 50ms instead.
+touchscreen:
+  - platform: cst816
+    id: ts_touch
+    i2c_id: touch_bus
+    reset_pin: GPIO25
+    update_interval: 50ms
+    transform:
+      mirror_x: ${TOUCH_MIRROR_X}
+
+display:
+  - platform: mipi_spi
+    id: my_display
+    spi_id: lcd
+    model: ${DISPLAY_MODEL}
+    data_rate: ${DISPLAY_DATA_RATE}
+    cs_pin:
+      number: GPIO15
+      ignore_strapping_warning: true
+    dc_pin:
+      number: GPIO2
+      ignore_strapping_warning: true
+    invert_colors: ${DISPLAY_INVERT_COLORS}
+    update_interval: never
+    auto_clear_enabled: false
+    dimensions:
+      width: 240
+      height: 320
